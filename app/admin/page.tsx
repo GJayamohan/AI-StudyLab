@@ -14,13 +14,13 @@ export default function AdminDashboard() {
       <Loader state={state}>
         {(d) => (
           <div className="space-y-5">
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              <Stat label="Students" value={d.totals.students} />
-              <Stat label="Instructors" value={d.totals.instructors} />
-              <Stat label="Courses" value={d.totals.courses} />
-              <Stat label="Assessments" value={d.totals.assessments} />
-              <Stat label="Submissions" value={d.totals.submissions} />
-              <Stat label="Average score" value={d.totals.avgPercent === null ? "-" : `${d.totals.avgPercent}%`} />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              <Stat label="Students" value={d.totals.students} icon="users" tone="indigo" />
+              <Stat label="Instructors" value={d.totals.instructors} icon="users" tone="violet" />
+              <Stat label="Courses" value={d.totals.courses} icon="book" tone="sky" />
+              <Stat label="Assessments" value={d.totals.assessments} icon="clipboard" tone="amber" />
+              <Stat label="Submissions" value={d.totals.submissions} icon="inbox" tone="emerald" />
+              <Stat label="Average score" value={d.totals.avgPercent === null ? "-" : `${d.totals.avgPercent}%`} icon="target" tone="rose" />
             </div>
 
             <Card>

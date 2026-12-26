@@ -79,9 +79,10 @@ app/
   login/                 login page
   admin/                 dashboard, users, courses
   instructor/            dashboard, courses, questions, assessments, reports
-  student/               dashboard, courses, attempt, results, performance, recommendations
+  student/               dashboard, courses, assessments, attempt, results, performance,
+                         recommendations, profile
   api/                   backend (auth, admin, instructor, student, materials)
-components/              Shell (navigation), ui kit, charts, shared lists
+components/              Shell (navigation), ChatWidget (AI assistant), ui kit, charts, shared lists
 lib/                     server-side logic (see above)
 db/schema.sql            database schema
 scripts/seed.mjs         resets the database and loads demo data
@@ -125,6 +126,12 @@ proxy.ts                 role-based page redirects
   valid correct index) and stores the valid ones as drafts for review.
 - **Study tips** (`POST /api/student/recommendations`): for each weak topic the model writes a
   short personalised tip using the topic, the score and the questions the student missed.
+- **StudyLab Assistant chatbot** (`POST /api/chat`): a floating chat on every page for all three
+  roles. The server adds the user's own data from the database to the prompt (a student's topic
+  scores, weak topics and assessments; an instructor's class performance; platform totals for the
+  admin), so it can answer questions such as "which topics should I revise first?" as well as
+  explain concepts and how to use the platform. It is hidden on the test screen and the API
+  refuses to answer while a student has an assessment in progress.
 - The API key is read from a server environment variable and never reaches the browser, so
   evaluators do not need their own key.
 - Several Gemini models are tried in order with a time limit, so a busy or rate-limited model
@@ -201,6 +208,7 @@ Environment variables:
 **Technology and submission**
 
 - [x] React / Next.js frontend, Node.js backend, PostgreSQL database, AI API, responsive design
+- [x] Additional features: AI assistant chatbot for all roles, "My profile" page with password change, student assessments overview
 - [x] Demonstration data: users for all three roles, 3 courses, 12 topics, 52 questions, 7 assessments, 43 completed attempts
 - [x] README with installation and execution instructions, assumptions, limitations and AI usage declaration
 - [ ] Deployed application URL (add above)
@@ -232,7 +240,11 @@ Environment variables:
   the meantime; deactivation blocks the next login.
 - The timer is enforced on the server, but there is no proctoring (tab-switch detection, question
   shuffling, etc.).
-- No password reset by email; the admin resets passwords.
+- No password reset by email; users change their own password on *My profile* and the admin can
+  reset anyone's. Password change is switched off for the three shared demo accounts so that every
+  evaluator can keep logging in.
+- The chatbot keeps the conversation only in the open browser tab; it is not stored. Its answers
+  are AI-generated and can contain mistakes.
 - No automated test suite; the business rules were verified manually through the API and the UI.
 
 ## AI usage declaration
@@ -241,8 +253,8 @@ AI tools were used during development, as permitted by the assignment rules.
 
 - **Claude Code (Anthropic)** was used as a coding assistant to scaffold the project and to help
   write and debug the application code, database schema, seed data and this README.
-- **Google Gemini API** is used at runtime inside the application for question generation and
-  study tips, as described above.
+- **Google Gemini API** is used at runtime inside the application for question generation, study
+  tips and the assistant chatbot, as described above.
 - The seeded demonstration questions and learning notes are fictional teaching content written
   for this project.
 

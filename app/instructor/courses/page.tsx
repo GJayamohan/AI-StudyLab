@@ -15,7 +15,7 @@ export default function InstructorCourses() {
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {d.courses.map((c: any) => (
-                <Link key={c.id} href={`/instructor/courses/${c.id}`} className="block rounded-xl border border-slate-200 bg-white p-5 hover:border-indigo-300">
+                <Link key={c.id} href={`/instructor/courses/${c.id}`} className="block overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-shadow hover:border-indigo-300 hover:shadow-md"><div className="h-1.5 bg-gradient-to-r from-indigo-500 to-violet-500" /><div className="p-5">
                   <p className="text-xs font-semibold text-indigo-700">{c.code}</p>
                   <h2 className="mt-1 text-base font-semibold text-slate-900">{c.title}</h2>
                   <p className="mt-1 line-clamp-2 text-sm text-slate-500">{c.description}</p>
@@ -27,7 +27,7 @@ export default function InstructorCourses() {
                       </div>
                     ))}
                   </dl>
-                </Link>
+                </div></Link>
               ))}
             </div>
           )

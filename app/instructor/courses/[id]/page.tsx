@@ -116,14 +116,17 @@ export default function CourseDetail() {
               {d.students.length === 0 ? (
                 <Empty title="No students enrolled" />
               ) : (
-                <Table head={["Student", "Roll no", "Email", "Assessments taken", "Average"]}>
+                <Table head={["Student", "Roll no", "Email", "Tests taken", "Passed", "Average", "Best", "Last submission"]}>
                   {d.students.map((s: any) => (
                     <tr key={s.id}>
                       <Td className="font-medium text-slate-900">{s.name}</Td>
                       <Td>{s.rollNo ?? "-"}</Td>
                       <Td>{s.email}</Td>
                       <Td className="tabular-nums">{s.attempts}</Td>
+                      <Td className="tabular-nums">{s.attempts ? `${s.passed} of ${s.attempts}` : "-"}</Td>
                       <Td><Percent value={s.avgPercent} /></Td>
+                      <Td><Percent value={s.bestPercent} /></Td>
+                      <Td className="whitespace-nowrap">{formatDate(s.lastSubmittedAt)}</Td>
                     </tr>
                   ))}
                 </Table>

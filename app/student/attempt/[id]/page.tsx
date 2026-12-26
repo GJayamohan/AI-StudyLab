@@ -94,7 +94,7 @@ export default function AttemptPage() {
   return (
     <div className="mx-auto max-w-3xl">
       {/* sticky bar with the timer */}
-      <div className="sticky top-[53px] z-10 -mx-4 mb-4 border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:top-3">
+      <div className="sticky top-[56px] z-10 -mx-4 mb-4 border-b border-slate-200 bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-2xl sm:border lg:top-[72px]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <h1 className="truncate text-base font-semibold text-slate-900">{data.title}</h1>

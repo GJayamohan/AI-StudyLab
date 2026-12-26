@@ -1,10 +1,10 @@
 "use client";
 import { useState } from "react";
 import {
-  api, Badge, Button, Card, Empty, ErrorBox, Field, Input, Loader, Modal, PageHeader, Select, Table, Td, useDebounced, useFetch,
+  api, Badge, Button, Card, Empty, ErrorBox, Field, formatDate, Input, Loader, Modal, PageHeader, Percent, Select, Table, Td, useDebounced, useFetch,
 } from "@/components/ui";
 
-type User = { id: number; name: string; email: string; role: string; rollNo: string | null; active: boolean; enrolledCourses: number; taughtCourses: number };
+type User = { id: number; name: string; email: string; role: string; rollNo: string | null; active: boolean; enrolledCourses: number; taughtCourses: number; attempts: number; avgPercent: number | null; createdAt: string };
 
 export default function UsersPage() {
   const [q, setQ] = useState("");
@@ -57,14 +57,17 @@ export default function UsersPage() {
             d.users.length === 0 ? (
               <Empty title="No users match your search" />
             ) : (
-              <Table head={["Name", "Email", "Role", "Roll no", "Courses", "Status", ""]}>
+              <Table head={["Name", "Email", "Role", "Roll no", "Courses", "Tests taken", "Avg score", "Joined", "Status", ""]}>
                 {d.users.map((u) => (
                   <tr key={u.id}>
                     <Td className="font-medium text-slate-900">{u.name}</Td>
                     <Td>{u.email}</Td>
-                    <Td className="capitalize">{u.role}</Td>
+                    <Td><Badge color={u.role === "admin" ? "violet" : u.role === "instructor" ? "blue" : "gray"}><span className="capitalize">{u.role}</span></Badge></Td>
                     <Td>{u.rollNo ?? "-"}</Td>
                     <Td className="tabular-nums">{u.role === "student" ? u.enrolledCourses : u.role === "instructor" ? u.taughtCourses : "-"}</Td>
+                    <Td className="tabular-nums">{u.role === "student" ? u.attempts : "-"}</Td>
+                    <Td>{u.role === "student" ? <Percent value={u.avgPercent} /> : "-"}</Td>
+                    <Td className="whitespace-nowrap">{formatDate(u.createdAt)}</Td>
                     <Td>{u.active ? <Badge color="green">Active</Badge> : <Badge color="red">Deactivated</Badge>}</Td>
                     <Td>
                       <div className="flex justify-end gap-1.5">

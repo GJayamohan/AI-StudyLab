@@ -83,10 +83,10 @@ export function Button({
   size?: "sm" | "md";
 }) {
   const styles = {
-    primary: "bg-indigo-600 text-white hover:bg-indigo-700",
-    secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
+    primary: "bg-indigo-600 text-white shadow-sm shadow-indigo-600/20 hover:bg-indigo-700",
+    secondary: "bg-white text-slate-700 border border-slate-200 shadow-sm hover:bg-slate-50 hover:border-slate-300",
     danger: "bg-white text-red-700 border border-red-200 hover:bg-red-50",
-    success: "bg-emerald-600 text-white hover:bg-emerald-700",
+    success: "bg-emerald-600 text-white shadow-sm shadow-emerald-600/20 hover:bg-emerald-700",
     ghost: "text-slate-600 hover:bg-slate-100",
   }[variant];
   return (
@@ -129,14 +129,14 @@ export function Textarea(props: React.TextareaHTMLAttributes<HTMLTextAreaElement
 }
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cx("rounded-xl border border-slate-200 bg-white", className)}>{children}</div>;
+  return <div className={cx("rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_16px_-8px_rgba(15,23,42,0.08)]", className)}>{children}</div>;
 }
 
 export function CardHeader({ title, sub, action }: { title: string; sub?: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3.5 sm:px-5">
       <div>
-        <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
+        <h2 className="text-[15px] font-semibold tracking-tight text-slate-900">{title}</h2>
         {sub && <p className="text-xs text-slate-500">{sub}</p>}
       </div>
       {action}
@@ -146,9 +146,9 @@ export function CardHeader({ title, sub, action }: { title: string; sub?: string
 
 export function PageHeader({ title, sub, action }: { title: string; sub?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">{title}</h1>
         {sub && <p className="mt-1 text-sm text-slate-500">{sub}</p>}
       </div>
       {action && <div className="flex flex-wrap gap-2">{action}</div>}
@@ -156,12 +156,43 @@ export function PageHeader({ title, sub, action }: { title: string; sub?: ReactN
   );
 }
 
-export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: string }) {
+const statTones = {
+  indigo: "bg-indigo-50 text-indigo-600",
+  emerald: "bg-emerald-50 text-emerald-600",
+  amber: "bg-amber-50 text-amber-600",
+  rose: "bg-rose-50 text-rose-600",
+  sky: "bg-sky-50 text-sky-600",
+  violet: "bg-violet-50 text-violet-600",
+};
+const statIcons: Record<string, string> = {
+  users: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM21 19v-1a4 4 0 0 0-3-3.87M15.5 3.13a3.5 3.5 0 0 1 0 6.75",
+  book: "M4 19V5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13",
+  clipboard: "M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 5H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M9 12l2 2 4-4",
+  chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
+  check: "M20 6 9 17l-5-5",
+  target: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+  inbox: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5h13l3.5 7v6a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-6z",
+  clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 7v5l3 2",
+};
+export function Icon({ name, size = 18 }: { name: string; size?: number }) {
   return (
-    <Card className="px-4 py-3.5">
-      <p className="text-xs font-medium text-slate-500">{label}</p>
-      <p className="mt-1 text-2xl font-semibold tabular-nums text-slate-900">{value}</p>
-      {sub && <p className="mt-0.5 text-xs text-slate-500">{sub}</p>}
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={statIcons[name] ?? statIcons.chart} />
+    </svg>
+  );
+}
+
+export function Stat({
+  label, value, sub, icon = "chart", tone = "indigo",
+}: { label: string; value: ReactNode; sub?: string; icon?: string; tone?: keyof typeof statTones }) {
+  return (
+    <Card className="flex items-start justify-between gap-3 px-4 py-4">
+      <div className="min-w-0">
+        <p className="text-xs font-medium text-slate-500">{label}</p>
+        <p className="mt-1.5 text-[26px] font-semibold leading-none tracking-tight tabular-nums text-slate-900">{value}</p>
+        {sub && <p className="mt-1.5 text-xs text-slate-500">{sub}</p>}
+      </div>
+      <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-xl", statTones[tone])}><Icon name={icon} /></span>
     </Card>
   );
 }
@@ -285,7 +316,7 @@ export function Modal({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/40 p-0 sm:items-center sm:p-4" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 backdrop-blur-[2px] p-0 sm:items-center sm:p-4" onMouseDown={onClose}>
       <div
         role="dialog"
         aria-modal="true"
@@ -311,22 +342,22 @@ export function Modal({
 /** Responsive table: scrolls sideways on small screens. */
 export function Table({ head, children }: { head: ReactNode[]; children: ReactNode }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-sm">
+    <div className="overflow-x-auto rounded-b-2xl first:rounded-t-2xl">
+      <table className="w-full min-w-[640px] text-left text-sm">
         <thead>
-          <tr className="border-b border-slate-100 text-xs font-medium text-slate-500">
+          <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
             {head.map((h, i) => (
-              <th key={i} className="px-4 py-2.5 font-medium sm:px-5">{h}</th>
+              <th key={i} className="whitespace-nowrap px-4 py-2.5 font-semibold sm:px-5">{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
+        <tbody className="divide-y divide-slate-100 [&>tr]:transition-colors [&>tr:hover]:bg-slate-50/60">{children}</tbody>
       </table>
     </div>
   );
 }
 export function Td({ children, className }: { children?: ReactNode; className?: string }) {
-  return <td className={cx("px-4 py-2.5 align-middle text-slate-700 sm:px-5", className)}>{children}</td>;
+  return <td className={cx("px-4 py-3 align-middle text-slate-700 sm:px-5", className)}>{children}</td>;
 }
 
 export function Tabs({ tabs, value, onChange }: { tabs: { id: string; label: string }[]; value: string; onChange: (id: string) => void }) {

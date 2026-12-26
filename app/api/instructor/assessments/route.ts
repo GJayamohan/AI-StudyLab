@@ -13,7 +13,10 @@ export const GET = route(["instructor"], async ({ user, req }) => {
             a.status, a.results_released AS "resultsReleased", a.created_at AS "createdAt",
             (SELECT COUNT(*)::int FROM assessment_questions aq WHERE aq.assessment_id = a.id) AS questions,
             (SELECT COUNT(*)::int FROM attempts at WHERE at.assessment_id = a.id AND at.status = 'submitted') AS submissions,
-            (SELECT ROUND(AVG(at.percent), 1)::float FROM attempts at WHERE at.assessment_id = a.id AND at.status = 'submitted') AS "avgPercent"
+            (SELECT ROUND(AVG(at.percent), 1)::float FROM attempts at WHERE at.assessment_id = a.id AND at.status = 'submitted') AS "avgPercent",
+            (SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE at.passed) / NULLIF(COUNT(*), 0), 1)::float
+               FROM attempts at WHERE at.assessment_id = a.id AND at.status = 'submitted') AS "passRate",
+            (SELECT COUNT(*)::int FROM enrollments e WHERE e.course_id = a.course_id) AS enrolled
        FROM assessments a JOIN courses c ON c.id = a.course_id
       WHERE c.instructor_id = $1
         AND ($2 = 0 OR a.course_id = $2)

@@ -23,7 +23,10 @@ export const GET = route(["instructor"], async ({ user, params }) => {
   const students = await query(
     `SELECT u.id, u.name, u.email, u.roll_no AS "rollNo",
             COUNT(at.id)::int AS attempts,
-            ROUND(AVG(at.percent), 1)::float AS "avgPercent"
+            ROUND(AVG(at.percent), 1)::float AS "avgPercent",
+            COUNT(at.id) FILTER (WHERE at.passed)::int AS passed,
+            MAX(at.percent)::float AS "bestPercent",
+            MAX(at.submitted_at) AS "lastSubmittedAt"
        FROM enrollments e
        JOIN users u ON u.id = e.student_id
        LEFT JOIN attempts at ON at.student_id = u.id AND at.status = 'submitted'

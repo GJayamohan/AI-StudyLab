@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  api, Badge, Button, Card, Empty, ErrorBox, Field, Input, Loader, Modal, PageHeader, Select, Spinner, Table, Td, Textarea, useDebounced, useFetch,
+  api, Badge, Button, Card, Empty, ErrorBox, Field, Input, Loader, Modal, PageHeader, Percent, Select, Spinner, Table, Td, Textarea, useDebounced, useFetch,
 } from "@/components/ui";
 
-type Course = { id: number; code: string; title: string; description: string; instructorId: number | null; instructorName: string | null; students: number; assessments: number };
+type Course = { id: number; code: string; title: string; description: string; instructorId: number | null; instructorName: string | null; students: number; assessments: number; materials: number; questions: number; avgPercent: number | null };
 type Data = { courses: Course[]; instructors: { id: number; name: string }[] };
 
 export default function CoursesPage() {
@@ -43,14 +43,17 @@ export default function CoursesPage() {
             d.courses.length === 0 ? (
               <Empty title="No courses found" hint="Add a course to get started." />
             ) : (
-              <Table head={["Code", "Title", "Instructor", "Students", "Assessments", ""]}>
+              <Table head={["Code", "Title", "Instructor", "Students", "Materials", "Questions", "Assessments", "Avg score", ""]}>
                 {d.courses.map((c) => (
                   <tr key={c.id}>
                     <Td className="font-medium text-slate-900">{c.code}</Td>
                     <Td>{c.title}</Td>
                     <Td>{c.instructorName ?? <Badge color="amber">Unassigned</Badge>}</Td>
                     <Td className="tabular-nums">{c.students}</Td>
+                    <Td className="tabular-nums">{c.materials}</Td>
+                    <Td className="tabular-nums">{c.questions}</Td>
                     <Td className="tabular-nums">{c.assessments}</Td>
+                    <Td><Percent value={c.avgPercent} /></Td>
                     <Td>
                       <div className="flex justify-end gap-1.5">
                         <Button size="sm" onClick={() => setEnrolling(c)}>Enrol students</Button>

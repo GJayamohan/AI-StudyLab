@@ -10,7 +10,11 @@ export const GET = route(["admin"], async ({ req }) => {
     `SELECT c.id, c.code, c.title, c.description, c.instructor_id AS "instructorId",
             u.name AS "instructorName",
             (SELECT COUNT(*)::int FROM enrollments e WHERE e.course_id = c.id) AS students,
-            (SELECT COUNT(*)::int FROM assessments a WHERE a.course_id = c.id) AS assessments
+            (SELECT COUNT(*)::int FROM assessments a WHERE a.course_id = c.id) AS assessments,
+            (SELECT COUNT(*)::int FROM materials m WHERE m.course_id = c.id) AS materials,
+            (SELECT COUNT(*)::int FROM questions q WHERE q.course_id = c.id AND q.status = 'approved') AS questions,
+            (SELECT ROUND(AVG(at.percent), 1)::float FROM attempts at JOIN assessments a ON a.id = at.assessment_id
+              WHERE a.course_id = c.id AND at.status = 'submitted') AS "avgPercent"
        FROM courses c LEFT JOIN users u ON u.id = c.instructor_id
       WHERE ($1 = '' OR c.title ILIKE '%' || $1 || '%' OR c.code ILIKE '%' || $1 || '%')
         AND ($2 = 0 OR c.instructor_id = $2)

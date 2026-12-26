@@ -23,12 +23,12 @@ export default function StudentDashboard() {
                 </Notice>
               )}
               <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                <Stat label="Enrolled courses" value={d.totals.courses} />
-                <Stat label="Assessments to take" value={d.totals.available} />
-                <Stat label="Completed" value={d.totals.completed} />
-                <Stat label="Average score" value={d.totals.avgPercent === null ? "-" : `${d.totals.avgPercent}%`} sub={d.totals.released ? `${d.totals.passed} of ${d.totals.released} passed` : "No released results yet"} />
+                <Stat label="Enrolled courses" value={d.totals.courses} icon="book" tone="sky" />
+                <Stat label="Assessments to take" value={d.totals.available} icon="clock" tone="amber" />
+                <Stat label="Completed" value={d.totals.completed} icon="check" tone="emerald" />
+                <Stat label="Average score" value={d.totals.avgPercent === null ? "-" : `${d.totals.avgPercent}%`} sub={d.totals.released ? `${d.totals.passed} of ${d.totals.released} passed` : "No released results yet"} icon="target" tone="violet" />
               </div>
-              <div className="grid gap-5 lg:grid-cols-2">
+              <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
                 <Card>
                   <CardHeader title="Assessments to take" />
                   {todo.length ? <AssessmentList items={todo} /> : <Empty title="You are all caught up" hint="No open assessments right now." />}

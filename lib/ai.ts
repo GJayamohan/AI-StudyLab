@@ -14,13 +14,23 @@ const MODELS = (
 
 export type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
-/** Ask Gemini for JSON that follows `schema`. Throws HttpError(503) if every model fails. */
-export async function generateJson<T>(parts: Part[], schema: object, system: string): Promise<T> {
+type Content = { role: "user" | "model"; parts: Part[] };
+
+/**
+ * Call Gemini and return the reply text. Models are tried in order: each gets
+ * up to 14 seconds and the whole call gives up after 50 seconds, so it always
+ * finishes inside the serverless time limit. `accept` can reject a reply
+ * (for example malformed JSON) so the next model is tried.
+ */
+async function callGemini<T>(
+  contents: Content[],
+  system: string,
+  generationConfig: object,
+  accept: (text: string) => T,
+): Promise<T> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new HttpError(503, "AI is not configured on this server.");
 
-  // Each model gets up to 14 seconds; the whole call gives up after 50 seconds
-  // so it always finishes inside the serverless time limit.
   const giveUpAt = Date.now() + 50_000;
   for (const model of MODELS) {
     const budget = Math.min(14_000, giveUpAt - Date.now());
@@ -33,12 +43,8 @@ export async function generateJson<T>(parts: Part[], schema: object, system: str
           headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: system }] },
-            contents: [{ role: "user", parts }],
-            generationConfig: {
-              responseMimeType: "application/json",
-              responseSchema: schema,
-              temperature: 0.7,
-            },
+            contents,
+            generationConfig,
           }),
           signal: AbortSignal.timeout(budget),
         },
@@ -53,13 +59,39 @@ export async function generateJson<T>(parts: Part[], schema: object, system: str
         .filter((p: any) => !p.thought && typeof p.text === "string")
         .map((p: any) => p.text)
         .join("");
-      return JSON.parse(text) as T;
+      return accept(text);
     } catch (e) {
-      // timeout or malformed JSON: try the next model
+      // timeout or unusable reply: try the next model
       console.warn(`Gemini ${model} error: ${(e as Error).name}`);
     }
   }
   throw new HttpError(503, "The AI service is busy right now. Please try again in a minute.");
+}
+
+/** Ask Gemini for JSON that follows `schema`. */
+export function generateJson<T>(parts: Part[], schema: object, system: string): Promise<T> {
+  return callGemini(
+    [{ role: "user", parts }],
+    system,
+    { responseMimeType: "application/json", responseSchema: schema, temperature: 0.7 },
+    (text) => JSON.parse(text) as T,
+  );
+}
+
+/** Chat: send the conversation so far and get the assistant's next message. */
+export function generateChatReply(
+  history: { role: "user" | "assistant"; text: string }[],
+  system: string,
+): Promise<string> {
+  return callGemini(
+    history.map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] })),
+    system,
+    { temperature: 0.6, maxOutputTokens: 700 },
+    (text) => {
+      if (!text.trim()) throw new Error("empty reply");
+      return text.trim();
+    },
+  );
 }
 
 export type GeneratedQuestion = {

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import {
-  api, Badge, Button, Card, Empty, ErrorBox, Field, Input, Loader, Modal, PageHeader, Percent, Select, StatusBadge, Table, Td, Textarea, useDebounced, useFetch,
+  api, Badge, Button, Card, Empty, ErrorBox, Field, formatDate, Input, Loader, Modal, PageHeader, Percent, Select, StatusBadge, Table, Td, Textarea, useDebounced, useFetch,
 } from "@/components/ui";
 
 export default function AssessmentsPage() {
@@ -39,7 +39,7 @@ export default function AssessmentsPage() {
             d.assessments.length === 0 ? (
               <Empty title="No assessments found" hint="Create one, add approved questions and publish it." />
             ) : (
-              <Table head={["Assessment", "Course", "Questions", "Duration", "Pass mark", "Status", "Results", "Submissions", "Average"]}>
+              <Table head={["Assessment", "Course", "Questions", "Duration", "Pass mark", "Status", "Results", "Submissions", "Average", "Pass rate", "Created"]}>
                 {d.assessments.map((a) => (
                   <tr key={a.id}>
                     <Td><Link href={`/instructor/assessments/${a.id}`} className="font-medium text-indigo-700 hover:underline">{a.title}</Link></Td>
@@ -49,8 +49,10 @@ export default function AssessmentsPage() {
                     <Td className="tabular-nums">{a.passPercent}%</Td>
                     <Td><StatusBadge status={a.status} /></Td>
                     <Td>{a.resultsReleased ? <Badge color="green">Released</Badge> : <Badge>Hidden</Badge>}</Td>
-                    <Td className="tabular-nums">{a.submissions}</Td>
+                    <Td className="whitespace-nowrap tabular-nums">{a.submissions} of {a.enrolled}</Td>
                     <Td><Percent value={a.avgPercent} /></Td>
+                    <Td><Percent value={a.passRate} /></Td>
+                    <Td className="whitespace-nowrap">{formatDate(a.createdAt)}</Td>
                   </tr>
                 ))}
               </Table>

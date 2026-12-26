@@ -18,16 +18,16 @@ export default function InstructorDashboard() {
                 <Link href="/instructor/questions?status=draft" className="font-medium underline">Review now</Link>
               </Notice>
             )}
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-              <Stat label="Courses" value={d.totals.courses} />
-              <Stat label="Students" value={d.totals.students} />
-              <Stat label="Assessments" value={d.totals.assessments} />
-              <Stat label="Submissions" value={d.totals.submissions} />
-              <Stat label="Average score" value={d.totals.avgPercent === null ? "-" : `${d.totals.avgPercent}%`} />
-              <Stat label="Pass rate" value={d.totals.passRate === null ? "-" : `${d.totals.passRate}%`} />
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+              <Stat label="Courses" value={d.totals.courses} icon="book" tone="sky" />
+              <Stat label="Students" value={d.totals.students} icon="users" tone="indigo" />
+              <Stat label="Assessments" value={d.totals.assessments} icon="clipboard" tone="amber" />
+              <Stat label="Submissions" value={d.totals.submissions} icon="inbox" tone="emerald" />
+              <Stat label="Average score" value={d.totals.avgPercent === null ? "-" : `${d.totals.avgPercent}%`} icon="target" tone="violet" />
+              <Stat label="Pass rate" value={d.totals.passRate === null ? "-" : `${d.totals.passRate}%`} icon="check" tone="rose" />
             </div>
 
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
               <Card>
                 <CardHeader title="Topic-wise performance" sub="Share of questions answered correctly. Dashed line = 50%" />
                 <div className="p-4">{d.topics.length ? <TopicChart data={d.topics} /> : <Empty title="No submissions yet" />}</div>
@@ -63,7 +63,7 @@ export default function InstructorDashboard() {
               </Table>
             </Card>
 
-            <div className="grid gap-5 lg:grid-cols-2">
+            <div className="grid gap-5 lg:grid-cols-2 [&>*]:min-w-0">
               <Card>
                 <CardHeader title="Students needing support" sub="Average score below 50%" />
                 {d.atRisk.length === 0 ? (
