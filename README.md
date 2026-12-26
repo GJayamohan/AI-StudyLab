@@ -6,7 +6,7 @@
 |---|---|
 | **Name** | Gyana Jaya Mohan |
 | **Roll number** | 2311CS020086 |
-| **Deployed application** | _add the Vercel URL here after deployment_ |
+| **Deployed application** | https://ai-study-lab-drab.vercel.app |
 | **Demonstration video** | _add the video link here_ |
 | **Repository** | https://github.com/GJayamohan/AI-StudyLab |
 
@@ -211,7 +211,7 @@ Environment variables:
 - [x] Additional features: AI assistant chatbot for all roles, "My profile" page with password change, student assessments overview
 - [x] Demonstration data: users for all three roles, 3 courses, 12 topics, 52 questions, 7 assessments, 43 completed attempts
 - [x] README with installation and execution instructions, assumptions, limitations and AI usage declaration
-- [ ] Deployed application URL (add above)
+- [x] Deployed application URL
 - [ ] Demonstration video link (add above)
 
 ## Assumptions
