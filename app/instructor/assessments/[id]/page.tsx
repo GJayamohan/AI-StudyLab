@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { IntegrityModal } from "@/components/Integrity";
 import {
   api, Badge, Button, Card, CardHeader, Empty, ErrorBox, Field, formatDate, Input, Loader, Notice, PageHeader, Percent, ProgressBar, Select, Stat, StatusBadge, Table, Tabs, Td, Textarea, useFetch,
 } from "@/components/ui";
@@ -46,6 +47,7 @@ export default function AssessmentDetail() {
                   <Link href="/instructor/assessments" className="text-indigo-700 hover:underline">Assessments</Link> / {d.course.code}
                   <StatusBadge status={a.status} />
                   {a.resultsReleased ? <Badge color="green">Results released</Badge> : <Badge>Results hidden</Badge>}
+                  {a.proctored ? <Badge color="violet">Proctored</Badge> : <Badge>Not proctored</Badge>}
                 </span>
               }
               action={
@@ -59,6 +61,7 @@ export default function AssessmentDetail() {
                       ? <Button disabled={busy} variant="secondary" onClick={() => patch({ resultsReleased: false })}>Hide results</Button>
                       : <Button disabled={busy} onClick={() => patch({ resultsReleased: true }, "Release results? Students will see their scores and the correct answers.")}>Release results</Button>
                   )}
+                  <Button disabled={busy} variant="secondary" onClick={() => patch({ proctored: !a.proctored })}>{a.proctored ? "Turn proctoring off" : "Turn proctoring on"}</Button>
                   <Button variant="danger" onClick={remove}>Delete</Button>
                 </>
               }
@@ -186,7 +189,9 @@ function Setup({ data, onSaved }: { data: any; onSaved: () => void }) {
 
 function Results({ id, released }: { id: string; released: boolean }) {
   const state = useFetch<any>(`/api/instructor/assessments/${id}/results`);
+  const [viewing, setViewing] = useState<number | null>(null);
   return (
+    <>
     <Loader state={state}>
       {(d) => (
         <div className="space-y-5">
@@ -200,7 +205,7 @@ function Results({ id, released }: { id: string; released: boolean }) {
           </div>
           <Card>
             <CardHeader title="Student results" action={<a href={`/api/instructor/assessments/${id}/results?format=csv`}><Button size="sm" variant="secondary">Download CSV</Button></a>} />
-            <Table head={["Student", "Roll no", "Status", "Score", "Percent", "Result", "Submitted"]}>
+            <Table head={["Student", "Roll no", "Status", "Score", "Percent", "Result", "Integrity", "Submitted"]}>
               {d.rows.map((r: any) => (
                 <tr key={r.studentId}>
                   <Td className="font-medium text-slate-900">{r.name}</Td>
@@ -209,7 +214,14 @@ function Results({ id, released }: { id: string; released: boolean }) {
                   <Td className="tabular-nums">{r.status === "submitted" ? `${r.score} / ${r.total}` : "-"}</Td>
                   <Td><Percent value={r.status === "submitted" ? r.percent : null} /></Td>
                   <Td>{r.status === "submitted" ? (r.passed ? <Badge color="green">Pass</Badge> : <Badge color="red">Fail</Badge>) : "-"}</Td>
-                  <Td>{formatDate(r.submittedAt, true)}</Td>
+                  <Td>
+                    {!r.attemptId ? "-" : r.flags > 0 ? (
+                      <button onClick={() => setViewing(r.attemptId)} className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-100">
+                        {r.flags} flag{r.flags > 1 ? "s" : ""} · view
+                      </button>
+                    ) : <Badge color="green">Clean</Badge>}
+                  </Td>
+                  <Td className="whitespace-nowrap">{formatDate(r.submittedAt, true)}</Td>
                 </tr>
               ))}
             </Table>
@@ -241,5 +253,7 @@ function Results({ id, released }: { id: string; released: boolean }) {
         </div>
       )}
     </Loader>
+    {viewing && <IntegrityModal attemptId={viewing} onClose={() => setViewing(null)} />}
+    </>
   );
 }

@@ -10,7 +10,7 @@ export async function studentAssessments(studentId: number, courseId = 0) {
   return query(
     `SELECT a.id, a.title, a.description, a.course_id AS "courseId", c.code AS "courseCode",
             a.duration_minutes AS "durationMinutes", a.pass_percent AS "passPercent",
-            a.status AS "assessmentStatus", a.results_released AS "resultsReleased",
+            a.status AS "assessmentStatus", a.results_released AS "resultsReleased", a.proctored,
             (SELECT COUNT(*)::int FROM assessment_questions aq WHERE aq.assessment_id = a.id) AS questions,
             at.id AS "attemptId",
             COALESCE(at.status, 'not_started') AS "attemptStatus",

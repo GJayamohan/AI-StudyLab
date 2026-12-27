@@ -79,7 +79,7 @@ app/
   login/                 login page
   admin/                 dashboard, users, courses
   instructor/            dashboard, courses, questions, assessments, reports
-  student/               dashboard, courses, assessments, attempt, results, performance,
+  student/               dashboard, courses, assessments, start (proctoring check), attempt, results, performance,
                          recommendations, profile
   api/                   backend (auth, admin, instructor, student, materials)
 components/              Shell (navigation), ChatWidget (AI assistant), ui kit, charts, shared lists
@@ -104,6 +104,7 @@ proxy.ts                 role-based page redirects
 | `attempts` | One row per student per assessment, with the server-side `deadline_at`, score and result |
 | `answers` | The option a student picked for each question, and whether it was correct |
 | `recommendation_tips` | Cache of AI-written study tips per student and topic |
+| `proctor_events` | Integrity flags recorded during an attempt: type, detail, webcam snapshot, time |
 
 ### How each business rule is enforced
 
@@ -116,6 +117,26 @@ proxy.ts                 role-based page redirects
 | AI questions need approval before publishing | AI output is saved with `status='draft'`. The assessment API accepts only `approved` questions and re-checks on publish. |
 | Statistics come from database records | All dashboard and report numbers are SQL aggregations over `attempts` and `answers` (`lib/stats.ts` and the dashboard routes). Nothing is stored pre-computed. |
 | Below 50% in a topic → recommendations | `studentRecommendations()` computes each topic's score from graded answers, selects topics below 50% and attaches that topic's learning materials plus an AI study tip. |
+
+### Proctoring (assessment integrity)
+
+Assessments are proctored by default (the instructor can switch it off per assessment).
+
+- **Before the test** (`/student/start/:id`, `components/ProctorGate.tsx`): the student must allow the
+  camera, the microphone and sharing of the **entire screen**. The start button stays disabled
+  until all three are on; the attempt and its timer are created only after that.
+- **During the test** (`app/student/attempt/[id]/page.tsx`): the browser watches for leaving the
+  tab, clicking into another window, stopping the camera, microphone or screen share, copy / cut /
+  paste / right-click (which are also blocked), reloading the page and a second display. Each event
+  is sent to `POST /api/student/attempts/:id/proctor` with a small webcam picture and stored in
+  `proctor_events`. If a stream is stopped or the page is reloaded, the questions are hidden until
+  the permissions are given again, while the timer keeps running.
+- **Instructor and admin**: an *Integrity* page lists every flagged attempt (searchable, filterable,
+  CSV export) with a timeline and the webcam pictures. The instructor sees their own courses, the
+  admin sees the whole platform. Flag counts also appear in the assessment results table and on
+  both dashboards.
+- **Student**: sees a live "proctoring on" indicator with the number of flags, a warning each time
+  something is recorded, and a note on the result page.
 
 ### AI integration
 
@@ -153,6 +174,9 @@ cp .env.example .env        # then fill in DATABASE_URL, GEMINI_API_KEY and JWT_
 
 # 2. create the tables and load the demo data (this RESETS the database)
 npm run db:seed
+
+# (for a database created before proctoring was added: npm run db:migrate adds the
+#  new column and table without deleting anything)
 
 # 3. run
 npm run dev                 # http://localhost:3000
@@ -208,6 +232,7 @@ Environment variables:
 **Technology and submission**
 
 - [x] React / Next.js frontend, Node.js backend, PostgreSQL database, AI API, responsive design
+- [x] Additional feature: proctored assessments (camera, microphone and screen-share check, cheating detection, integrity reports for instructor and admin)
 - [x] Additional features: AI assistant chatbot for all roles, "My profile" page with password change, student assessments overview
 - [x] Demonstration data: users for all three roles, 3 courses, 12 topics, 52 questions, 7 assessments, 43 completed attempts
 - [x] README with installation and execution instructions, assumptions, limitations and AI usage declaration
@@ -238,8 +263,13 @@ Environment variables:
   "try again in a minute" message.
 - A session stays valid until it expires (7 days) even if the admin deactivates the account in
   the meantime; deactivation blocks the next login.
-- The timer is enforced on the server, but there is no proctoring (tab-switch detection, question
-  shuffling, etc.).
+- Proctoring runs in the browser. The camera, microphone and screen are checked to be **on**, and
+  a webcam picture is saved with each flag, but video, audio and the screen are not recorded or
+  streamed to the instructor, and there is no face or voice recognition. A technical student could
+  bypass browser-side checks, so flags are indicators for the instructor to review, not proof.
+- Proctored assessments need a laptop or desktop browser, because phones and tablets cannot share
+  their screen. The instructor can switch proctoring off for an assessment.
+- Questions are not shuffled per student.
 - No password reset by email; users change their own password on *My profile* and the admin can
   reset anyone's. Password change is switched off for the three shared demo accounts so that every
   evaluator can keep logging in.

@@ -18,7 +18,9 @@ export const GET = route(["student"], async ({ user, params }) => {
   if (!at) throw new HttpError(404, "Result not found.");
   if (at.status !== "submitted") throw new HttpError(409, "This assessment has not been submitted yet.");
 
+  const flags = await one(`SELECT COUNT(*)::int AS n FROM proctor_events WHERE attempt_id = $1`, [id]);
   const base = {
+    flags: flags.n,
     attemptId: id,
     title: at.title,
     courseCode: at.course_code,

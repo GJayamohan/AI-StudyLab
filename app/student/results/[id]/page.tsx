@@ -16,6 +16,13 @@ export default function ResultPage() {
             sub={<>{d.courseCode} · Submitted {formatDate(d.submittedAt, true)}{d.autoSubmitted && " (submitted automatically when time ran out)"}</>}
             action={<Link href={`/student/courses/${d.courseId}`}><Button variant="secondary">Back to course</Button></Link>}
           />
+          {d.flags > 0 && (
+            <div className="mb-4">
+              <Notice color="amber">
+                Proctoring recorded {d.flags} integrity flag{d.flags > 1 ? "s" : ""} during this attempt (for example leaving the test tab). Your instructor can see them.
+              </Notice>
+            </div>
+          )}
           {!d.released ? (
             <Card className="p-6 text-center">
               <p className="text-base font-semibold text-slate-900">Your answers have been submitted</p>

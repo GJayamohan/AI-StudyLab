@@ -15,6 +15,10 @@ export const GET = route(["instructor"], async ({ user }) => {
             (SELECT COUNT(*)::int FROM questions q
                JOIN courses c ON c.id = q.course_id
               WHERE c.instructor_id = $1 AND q.status = 'draft') AS "pendingReview",
+            (SELECT COUNT(DISTINCT pe.attempt_id)::int FROM proctor_events pe
+               JOIN attempts at ON at.id = pe.attempt_id
+               JOIN assessments a ON a.id = at.assessment_id
+               JOIN courses c ON c.id = a.course_id WHERE c.instructor_id = $1) AS "flaggedAttempts",
             s.submissions, s."avgPercent", s."passRate"
        FROM (SELECT COUNT(*)::int AS submissions,
                     ROUND(AVG(at.percent), 1)::float AS "avgPercent",

@@ -1,7 +1,7 @@
 -- AI StudyLab database schema (PostgreSQL)
 -- Run by scripts/seed.mjs. Drops and recreates everything.
 
-DROP TABLE IF EXISTS recommendation_tips, answers, attempts, assessment_questions,
+DROP TABLE IF EXISTS proctor_events, recommendation_tips, answers, attempts, assessment_questions,
   assessments, questions, materials, topics, enrollments, courses, users CASCADE;
 
 CREATE TABLE users (
@@ -81,6 +81,7 @@ CREATE TABLE assessments (
   pass_percent     INTEGER NOT NULL CHECK (pass_percent BETWEEN 1 AND 100),
   status           TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'closed')),
   results_released BOOLEAN NOT NULL DEFAULT FALSE,
+  proctored        BOOLEAN NOT NULL DEFAULT TRUE,   -- camera, microphone and screen share required
   created_by       INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at       TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -133,3 +134,16 @@ CREATE INDEX idx_questions_course ON questions(course_id, topic_id, status);
 CREATE INDEX idx_attempts_student ON attempts(student_id);
 CREATE INDEX idx_attempts_assessment ON attempts(assessment_id);
 CREATE INDEX idx_materials_course ON materials(course_id);
+
+-- Proctoring: suspicious events recorded while a student takes a test
+-- (left the tab, stopped the camera or screen share, tried to copy, ...).
+-- snapshot is a small webcam frame (JPEG data URL) taken at that moment.
+CREATE TABLE proctor_events (
+  id         SERIAL PRIMARY KEY,
+  attempt_id INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+  type       TEXT NOT NULL,
+  detail     TEXT NOT NULL DEFAULT '',
+  snapshot   TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX idx_proctor_attempt ON proctor_events(attempt_id);

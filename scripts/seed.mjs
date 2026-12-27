@@ -175,6 +175,9 @@ try {
       [studentIds[0], topicIds[key], tip]);
   }
 
+  // ---- demo integrity flags ----
+  await client.query(readFileSync(path.join(dir, "..", "db", "demo-proctor.sql"), "utf8"));
+
   await client.query("COMMIT");
   const counts = await q(`SELECT
     (SELECT COUNT(*) FROM users) AS users, (SELECT COUNT(*) FROM courses) AS courses,

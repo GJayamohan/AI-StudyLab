@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Badge, Button, Card, CardHeader, formatDate, Loader, PageHeader, Percent, Stat, Table, Td, useFetch } from "@/components/ui";
+import { Badge, Button, Card, Notice, CardHeader, formatDate, Loader, PageHeader, Percent, Stat, Table, Td, useFetch } from "@/components/ui";
 
 export default function AdminDashboard() {
   const state = useFetch("/api/admin/stats");
@@ -14,6 +14,12 @@ export default function AdminDashboard() {
       <Loader state={state}>
         {(d) => (
           <div className="space-y-5">
+            {d.totals.flaggedAttempts > 0 && (
+              <Notice color="amber">
+                Proctoring recorded integrity flags in {d.totals.flaggedAttempts} assessment attempt{d.totals.flaggedAttempts > 1 ? "s" : ""}.{" "}
+                <Link href="/admin/integrity" className="font-medium underline">Review them</Link>
+              </Notice>
+            )}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               <Stat label="Students" value={d.totals.students} icon="users" tone="indigo" />
               <Stat label="Instructors" value={d.totals.instructors} icon="users" tone="violet" />

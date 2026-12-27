@@ -2,30 +2,17 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // All assessments of the student's enrolled courses in one table.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { api, Badge, Button, Card, Empty, ErrorBox, formatDate, Input, Loader, PageHeader, Percent, Select, Stat, Table, Td, useFetch } from "@/components/ui";
+import { Badge, Button, Card, Empty, formatDate, Input, Loader, PageHeader, Percent, Select, Stat, Table, Td, useFetch } from "@/components/ui";
 
 const stateOf = (a: any) =>
   a.attemptStatus === "submitted" ? (a.resultsReleased ? "graded" : "pending") : a.attemptStatus === "in_progress" ? "in_progress" : a.assessmentStatus === "closed" ? "closed" : "open";
 
 export default function StudentAssessments() {
-  const router = useRouter();
   const state = useFetch<any>("/api/student/dashboard");
   const [q, setQ] = useState("");
   const [course, setCourse] = useState("");
   const [status, setStatus] = useState("");
-  const [error, setError] = useState("");
-
-  async function start(a: any) {
-    if (!confirm(`Start "${a.title}"?\n\n${a.questions} questions, ${a.durationMinutes} minutes. The timer starts now, keeps running if you refresh, and you can submit only once.`)) return;
-    try {
-      const r = await api(`/api/student/assessments/${a.id}/start`, { method: "POST" });
-      router.push(`/student/attempt/${r.attemptId}`);
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  }
 
   return (
     <>
@@ -59,12 +46,11 @@ export default function StudentAssessments() {
                   <option value="closed">Closed</option>
                 </Select>
               </div>
-              <ErrorBox message={error} />
               <Card>
                 {rows.length === 0 ? (
                   <Empty title="No assessments match" />
                 ) : (
-                  <Table head={["Assessment", "Course", "Questions", "Duration", "Pass mark", "Status", "Score", "Percent", "Result", "Submitted", ""]}>
+                  <Table head={["Assessment", "Course", "Questions", "Duration", "Pass mark", "Proctored", "Status", "Score", "Percent", "Result", "Submitted", ""]}>
                     {rows.map((a) => {
                       const s = stateOf(a);
                       return (
@@ -74,6 +60,7 @@ export default function StudentAssessments() {
                           <Td className="tabular-nums">{a.questions}</Td>
                           <Td className="whitespace-nowrap tabular-nums">{a.durationMinutes} min</Td>
                           <Td className="tabular-nums">{a.passPercent}%</Td>
+                          <Td>{a.proctored ? <Badge color="violet">Yes</Badge> : "No"}</Td>
                           <Td>
                             {s === "open" && <Badge color="blue">Open</Badge>}
                             {s === "in_progress" && <Badge color="amber">In progress</Badge>}
@@ -87,7 +74,7 @@ export default function StudentAssessments() {
                           <Td className="whitespace-nowrap">{formatDate(a.submittedAt)}</Td>
                           <Td>
                             <div className="flex justify-end">
-                              {s === "open" && <Button size="sm" onClick={() => start(a)}>Start</Button>}
+                              {s === "open" && <Link href={`/student/start/${a.id}`}><Button size="sm">Start</Button></Link>}
                               {s === "in_progress" && <Link href={`/student/attempt/${a.attemptId}`}><Button size="sm">Resume</Button></Link>}
                               {(s === "graded" || s === "pending") && <Link href={`/student/results/${a.attemptId}`}><Button size="sm" variant="secondary">{s === "graded" ? "View result" : "Details"}</Button></Link>}
                             </div>

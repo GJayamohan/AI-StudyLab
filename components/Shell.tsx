@@ -19,6 +19,7 @@ const ICONS: Record<string, string> = {
   chart: "M4 20V10M10 20V4M16 20v-7M22 20H2",
   bulb: "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.500 1-2A6 6 0 0 0 12 3z",
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0",
+  shield: "M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6zM9 12l2 2 4-4",
   logout: "M15 4h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-3M10 16l4-4-4-4M14 12H4",
 };
 
@@ -27,6 +28,7 @@ const NAV: Record<Role, { href: string; label: string; icon: string }[]> = {
     { href: "/admin", label: "Dashboard", icon: "home" },
     { href: "/admin/users", label: "Users", icon: "users" },
     { href: "/admin/courses", label: "Courses", icon: "book" },
+    { href: "/admin/integrity", label: "Integrity", icon: "shield" },
     { href: "/admin/profile", label: "My profile", icon: "user" },
   ],
   instructor: [
@@ -35,6 +37,7 @@ const NAV: Record<Role, { href: string; label: string; icon: string }[]> = {
     { href: "/instructor/questions", label: "Question bank & AI", icon: "spark" },
     { href: "/instructor/assessments", label: "Assessments", icon: "clipboard" },
     { href: "/instructor/reports", label: "Reports", icon: "chart" },
+    { href: "/instructor/integrity", label: "Integrity", icon: "shield" },
     { href: "/instructor/profile", label: "My profile", icon: "user" },
   ],
   student: [
@@ -89,7 +92,7 @@ export default function Shell({ role, children }: { role: Role; children: ReactN
   const current = NAV[role].filter((n) => isActive(n.href)).pop();
   const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
   // no assistant while a test is running
-  const showChat = !pathname.startsWith("/student/attempt");
+  const showChat = !pathname.startsWith("/student/attempt") && !pathname.startsWith("/student/start");
 
   const nav = (
     <nav className="flex flex-col gap-1 p-3">

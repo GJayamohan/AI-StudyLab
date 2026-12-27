@@ -34,6 +34,7 @@ export const GET = route(["instructor"], async ({ user, params }) => {
       passPercent: a.pass_percent,
       status: a.status,
       resultsReleased: a.results_released,
+      proctored: a.proctored,
       attempts: attempts.n,
     },
     course,
@@ -52,6 +53,11 @@ export const PATCH = route(["instructor"], async ({ user, params, req }) => {
 
   if (b.resultsReleased !== undefined) {
     await query(`UPDATE assessments SET results_released = $2 WHERE id = $1`, [id, Boolean(b.resultsReleased)]);
+  }
+
+  // proctoring can be switched on or off at any time
+  if (b.proctored !== undefined) {
+    await query(`UPDATE assessments SET proctored = $2 WHERE id = $1`, [id, Boolean(b.proctored)]);
   }
 
   if (b.title !== undefined) {

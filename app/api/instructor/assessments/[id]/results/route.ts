@@ -14,7 +14,8 @@ export const GET = route(["instructor"], async ({ user, params, req }) => {
   const rows = await query(
     `SELECT u.id AS "studentId", u.name, u.roll_no AS "rollNo", u.email,
             at.id AS "attemptId", at.status, at.score, at.total, at.percent::float AS percent, at.passed,
-            at.auto_submitted AS "autoSubmitted", at.started_at AS "startedAt", at.submitted_at AS "submittedAt"
+            at.auto_submitted AS "autoSubmitted", at.started_at AS "startedAt", at.submitted_at AS "submittedAt",
+            (SELECT COUNT(*)::int FROM proctor_events pe WHERE pe.attempt_id = at.id) AS flags
        FROM enrollments e
        JOIN users u ON u.id = e.student_id
        LEFT JOIN attempts at ON at.student_id = u.id AND at.assessment_id = $1
@@ -26,12 +27,13 @@ export const GET = route(["instructor"], async ({ user, params, req }) => {
   if (req.nextUrl.searchParams.get("format") === "csv") {
     return csv(
       `results-${id}.csv`,
-      ["Roll no", "Student", "Email", "Status", "Score", "Total", "Percent", "Result", "Submitted at"],
+      ["Roll no", "Student", "Email", "Status", "Score", "Total", "Percent", "Result", "Integrity flags", "Submitted at"],
       rows.map((r) => [
         r.rollNo ?? "", r.name, r.email,
         r.status === "submitted" ? "Submitted" : r.status === "in_progress" ? "In progress" : "Not attempted",
         r.score ?? "", r.total ?? "", r.percent ?? "",
         r.status === "submitted" ? (r.passed ? "Pass" : "Fail") : "",
+        r.attemptId ? r.flags : "",
         r.submittedAt ? new Date(r.submittedAt).toISOString() : "",
       ]),
     );

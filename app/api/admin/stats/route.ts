@@ -37,6 +37,7 @@ export const GET = route(["admin"], async ({ req }) => {
             (SELECT COUNT(*)::int FROM courses) AS courses,
             (SELECT COUNT(*)::int FROM assessments) AS assessments,
             (SELECT COUNT(*)::int FROM attempts WHERE status = 'submitted') AS submissions,
+            (SELECT COUNT(DISTINCT attempt_id)::int FROM proctor_events) AS "flaggedAttempts",
             (SELECT ROUND(AVG(percent), 1)::float FROM attempts WHERE status = 'submitted') AS "avgPercent"`,
   );
   const recentUsers = await query(

@@ -10,7 +10,8 @@ export const GET = route(["instructor"], async ({ user, req }) => {
   const assessments = await query(
     `SELECT a.id, a.title, a.description, a.course_id AS "courseId", c.code AS "courseCode",
             a.duration_minutes AS "durationMinutes", a.pass_percent AS "passPercent",
-            a.status, a.results_released AS "resultsReleased", a.created_at AS "createdAt",
+            a.status, a.results_released AS "resultsReleased", a.proctored, a.created_at AS "createdAt",
+            (SELECT COUNT(*)::int FROM proctor_events pe JOIN attempts at ON at.id = pe.attempt_id WHERE at.assessment_id = a.id) AS flags,
             (SELECT COUNT(*)::int FROM assessment_questions aq WHERE aq.assessment_id = a.id) AS questions,
             (SELECT COUNT(*)::int FROM attempts at WHERE at.assessment_id = a.id AND at.status = 'submitted') AS submissions,
             (SELECT ROUND(AVG(at.percent), 1)::float FROM attempts at WHERE at.assessment_id = a.id AND at.status = 'submitted') AS "avgPercent",
@@ -36,9 +37,9 @@ export const POST = route(["instructor"], async ({ user, req }) => {
   const title = str(b.title, "Title", 200);
   const { durationMinutes, passPercent } = parseSettings(b);
   const row = await one(
-    `INSERT INTO assessments (course_id, title, description, duration_minutes, pass_percent, created_by)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-    [courseId, title, String(b.description ?? "").trim(), durationMinutes, passPercent, user.id],
+    `INSERT INTO assessments (course_id, title, description, duration_minutes, pass_percent, created_by, proctored)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+    [courseId, title, String(b.description ?? "").trim(), durationMinutes, passPercent, user.id, b.proctored !== false],
   );
   return { id: row.id };
 });

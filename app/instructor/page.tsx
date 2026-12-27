@@ -18,6 +18,12 @@ export default function InstructorDashboard() {
                 <Link href="/instructor/questions?status=draft" className="font-medium underline">Review now</Link>
               </Notice>
             )}
+            {d.totals.flaggedAttempts > 0 && (
+              <Notice color="amber">
+                Proctoring recorded integrity flags in {d.totals.flaggedAttempts} attempt{d.totals.flaggedAttempts > 1 ? "s" : ""} in your courses.{" "}
+                <Link href="/instructor/integrity" className="font-medium underline">Review them</Link>
+              </Notice>
+            )}
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
               <Stat label="Courses" value={d.totals.courses} icon="book" tone="sky" />
               <Stat label="Students" value={d.totals.students} icon="users" tone="indigo" />

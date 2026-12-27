@@ -9,7 +9,7 @@ export const GET = route(["student"], async ({ user, params }) => {
   const id = toId(params.id);
   let attempt = await one(
     `SELECT at.id, at.status, at.started_at, at.deadline_at, at.assessment_id,
-            a.title, a.duration_minutes, a.pass_percent, c.code AS course_code, c.id AS course_id,
+            a.title, a.duration_minutes, a.pass_percent, a.proctored, c.code AS course_code, c.id AS course_id,
             (at.deadline_at < now()) AS expired, now() AS db_now
        FROM attempts at
        JOIN assessments a ON a.id = at.assessment_id
@@ -46,6 +46,7 @@ export const GET = route(["student"], async ({ user, params }) => {
     courseId: attempt.course_id,
     durationMinutes: attempt.duration_minutes,
     passPercent: attempt.pass_percent,
+    proctored: attempt.proctored,
     startedAt: attempt.started_at,
     deadlineAt: attempt.deadline_at, // fixed when the attempt started
     // "now" from the same clock that set the deadline (the database), so the
