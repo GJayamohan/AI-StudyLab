@@ -1,4 +1,4 @@
--- AI StudyLab database schema (PostgreSQL)
+-- Learn with me database schema (PostgreSQL)
 -- Run by scripts/seed.mjs. Drops and recreates everything.
 
 DROP TABLE IF EXISTS proctor_events, recommendation_tips, answers, attempts, assessment_questions,

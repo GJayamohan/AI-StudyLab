@@ -49,7 +49,7 @@ export default function ChatWidget({ role, name }: { role: string; name: string 
       {open && (
         <div
           role="dialog"
-          aria-label="StudyLab assistant"
+          aria-label="Learn with me assistant"
           className="pop-in fixed inset-x-3 bottom-20 z-40 flex max-h-[min(34rem,calc(100vh-7rem))] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/20 sm:inset-x-auto sm:right-6 sm:w-[24rem]"
         >
           <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-3 text-white">
@@ -58,7 +58,7 @@ export default function ChatWidget({ role, name }: { role: string; name: string 
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.3L20.500 10.500l-6.300 2.200L12 19l-2.200-6.300L3.500 10.500l6.300-2.200z" /></svg>
               </span>
               <div>
-                <p className="text-sm font-semibold leading-tight">StudyLab Assistant</p>
+                <p className="text-sm font-semibold leading-tight">Learn with me Assistant</p>
                 <p className="text-[11px] leading-tight text-indigo-100">AI helper · answers may contain mistakes</p>
               </div>
             </div>

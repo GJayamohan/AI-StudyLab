@@ -132,7 +132,7 @@ export const POST = route(["admin", "instructor", "student"], async ({ req, user
   }
 
   const system =
-    `You are StudyLab Assistant, the helper inside "AI StudyLab", a learning and assessment platform. ` +
+    `You are the Learn with me Assistant, the helper inside "Learn with me", a learning and assessment platform. ` +
     `You are talking to ${user.name}, whose role is ${user.role}.\n` +
     `Help with two things: (1) using the platform and understanding the user's own data below, (2) explaining study concepts clearly with short examples.\n` +
     `Rules: answer in plain text without markdown symbols; keep answers under 150 words unless asked for more; ` +

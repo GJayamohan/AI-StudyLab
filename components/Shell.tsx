@@ -64,7 +64,7 @@ export function Logo({ light }: { light?: boolean }) {
       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white shadow-sm shadow-indigo-900/30">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v14H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13" /><path d="M9 8h6M9 12h4" /></svg>
       </span>
-      AI StudyLab
+      Learn with me
     </span>
   );
 }
@@ -146,7 +146,7 @@ export default function Shell({ role, children }: { role: Role; children: ReactN
         {/* top bar (desktop) */}
         <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-slate-200/80 bg-white/80 px-8 py-3 backdrop-blur lg:flex">
           <div>
-            <p className="text-sm font-semibold text-slate-900">{current?.label ?? "AI StudyLab"}</p>
+            <p className="text-sm font-semibold text-slate-900">{current?.label ?? "Learn with me"}</p>
             <p className="text-xs text-slate-500">{today}</p>
           </div>
           <div className="flex items-center gap-3">

@@ -1,4 +1,4 @@
-# AI StudyLab
+# Learn with me
 
 **Student Learning and Performance Analytics Platform** — DIGIT IT Internship Technical Assignment (December 2026)
 
@@ -147,7 +147,7 @@ Assessments are proctored by default (the instructor can switch it off per asses
   valid correct index) and stores the valid ones as drafts for review.
 - **Study tips** (`POST /api/student/recommendations`): for each weak topic the model writes a
   short personalised tip using the topic, the score and the questions the student missed.
-- **StudyLab Assistant chatbot** (`POST /api/chat`): a floating chat on every page for all three
+- **Learn with me Assistant chatbot** (`POST /api/chat`): a floating chat on every page for all three
   roles. The server adds the user's own data from the database to the prompt (a student's topic
   scores, weak topics and assessments; an instructor's class performance; platform totals for the
   admin), so it can answer questions such as "which topics should I revise first?" as well as

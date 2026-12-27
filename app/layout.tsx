@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AI StudyLab - Student Learning and Performance Analytics",
+  title: "Learn with me - Student Learning and Performance Analytics",
   description: "Courses, AI-generated assessments, automatic grading and personalised learning recommendations.",
 };
 
